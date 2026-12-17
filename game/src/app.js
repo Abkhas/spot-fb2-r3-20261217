@@ -121,7 +121,7 @@ export function createApp(ctx, w, h) {
     const order = plate.spots.map((spot, i) => i).slice(0, count);
     for (const index of order) {
       const spot = plate.spots[index];
-      tap(run, spot.rect.x + spot.rect.w / 2, spot.rect.y + spot.rect.h / 2);
+      tap(run, spot.rect.x + spot.rect.w / 2, spot.rect.y + spot.rect.h / 2, index);
     }
     draw();
   }

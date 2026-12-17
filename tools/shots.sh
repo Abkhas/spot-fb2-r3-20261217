@@ -15,11 +15,16 @@ trap 'kill $SERVER 2>/dev/null || true' EXIT
 sleep 2
 shoot() {
   local name="$1" query="$2"
+  local profile
+  profile=$(mktemp -d)
   "$CHROME" --headless=new --disable-gpu --hide-scrollbars \
+    --user-data-dir="$(cygpath -w "$profile" 2>/dev/null || echo "$profile")" \
+    --disk-cache-dir="$(cygpath -w "$profile/cache" 2>/dev/null || echo "$profile/cache")" \
     --window-size=1024,640 --force-device-scale-factor=1 \
     --virtual-time-budget=8000 \
     --screenshot="$ROOT/$OUT/$name.png" \
     "http://localhost:8080/tools/shot.html?$query" >/dev/null 2>&1
+  rm -rf "$profile"
   echo "shot $OUT/$name.png"
 }
 shoot "01-cover-hunt"  "screen=cover&found=6"
