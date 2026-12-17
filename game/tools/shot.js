@@ -26,6 +26,10 @@ if (screen === 'cover') {
 } else if (screen === 'hunt') {
   app.show('hunt');
   app.foundForScreenshot(found);
+  if (params.get('over') === '1') {
+    app.run.over = true;
+    app.draw();
+  }
 } else if (screen === 'codex') {
   app.show('codex');
 } else if (screen === 'atlas') {

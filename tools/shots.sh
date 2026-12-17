@@ -27,7 +27,9 @@ shoot() {
   rm -rf "$profile"
   echo "shot $OUT/$name.png"
 }
-shoot "01-cover-hunt"  "screen=cover&found=6"
+shoot "01-cover-hunt"  "screen=cover&plate=3&found=6"
 shoot "02-codex"       "screen=codex"
 shoot "03-atlas"       "screen=atlas"
 shoot "04-second-hunt" "screen=hunt&plate=777&found=9"
+# A fifth shot, not one of the four required: the plate-cleared overlay.
+shoot "05-plate-cleared" "screen=hunt&plate=777&found=11&over=1"

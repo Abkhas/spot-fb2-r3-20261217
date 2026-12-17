@@ -1,92 +1,32 @@
-// The atlas screen: the whole archive as a grid, one cell per plate, ALL plates
-// in number order. The hunt's current plate is marked in gold, the rest in ink
-// on paper, each row is labelled with its firing, and the right column carries
-// the key and the archive's counts.
+// THE KILN WALL: the whole archive as one wall, one brick per plate, all 2,592
+// of them in 48 columns and 54 rows. The wall is painted in bands by set, each
+// set's band labelled with its name and its stars; the hunt's plate is marked
+// in gold, and the deepest set is shown locked with its unlock rule. The right
+// column carries the key and the archive's counts. The geometry is
+// atlas-geometry.js, the bricks atlas-wall.js and the column atlas-key.js.
 import { THEME, titleFont, bodyFont } from '../ui/theme.js';
-import { PLATE_RECORDS } from '../records/plate-catalogue.js';
-import { PLATES_PER_FIRING, FIRINGS, plateName, PLATES, DIFFERENCES, DIFFS_PER_PLATE } from '../records/scale.js';
-import { ALL_KINDS } from '../kinds/catalog.js';
+import { PLATES_PER_FIRING, FIRINGS, PLATES } from '../records/scale.js';
+import { SETS } from '../records/sets.js';
+import { NAMES } from '../records/theme.js';
+import { drawWall } from './atlas-wall.js';
+import { drawKey } from './atlas-key.js';
 
-/** The grid's geometry: 24 plates a row, 108 rows, cells 13px with 3px gaps. */
-export const ATLAS = { cols: PLATES_PER_FIRING, rows: FIRINGS, cell: 9, gap: 2, top: 70 };
-
-/** The rect of a plate's cell in the atlas, given the grid origin. */
-export function cellRect(index, x, y) {
-  const col = index % ATLAS.cols;
-  const row = Math.floor(index / ATLAS.cols);
-  return { x: x + col * (ATLAS.cell + ATLAS.gap), y: y + row * (ATLAS.cell + ATLAS.gap), w: ATLAS.cell, h: ATLAS.cell };
-}
-
-/** The plate index under a point, or -1. */
-export function plateAt(px, py, x, y) {
-  const col = Math.floor((px - x) / (ATLAS.cell + ATLAS.gap));
-  const row = Math.floor((py - y) / (ATLAS.cell + ATLAS.gap));
-  if (col < 0 || col >= ATLAS.cols || row < 0 || row >= ATLAS.rows) return -1;
-  if ((px - x) % (ATLAS.cell + ATLAS.gap) > ATLAS.cell) return -1;
-  if ((py - y) % (ATLAS.cell + ATLAS.gap) > ATLAS.cell) return -1;
-  return row * ATLAS.cols + col;
-}
+export { ATLAS, cellRect, plateAt } from './atlas-geometry.js';
 
 /** Draw the atlas over a paper ground. */
-export function drawAtlas(ctx, w, h, currentIndex) {
+export function drawAtlas(ctx, w, h, currentIndex, bestStreak = 0) {
   ctx.fillStyle = THEME.paper;
   ctx.fillRect(0, 0, w, h);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.font = titleFont(20);
   ctx.fillStyle = THEME.ink;
-  ctx.fillText('The Atlas of Firings', 36, 34);
+  ctx.fillText(NAMES.atlas, 36, 30);
   ctx.font = bodyFont(10);
   ctx.fillStyle = THEME.inkSoft;
-  ctx.fillText(`${PLATES.toLocaleString('en-US')} plates · ${FIRINGS} firings · ${PLATES_PER_FIRING} to a row · every plate in the archive`, 36, 54);
-
-  const gx = 120;
-  const gy = ATLAS.top;
-  PLATE_RECORDS.forEach((record) => {
-    const r = cellRect(record.index, gx, gy);
-    const current = record.index === currentIndex;
-    ctx.fillStyle = current ? THEME.gold : `rgba(42,28,18,${0.4 + (record.index % 5) * 0.05})`;
-    ctx.fillRect(r.x, r.y, r.w, r.h);
-    if (current) {
-      ctx.strokeStyle = THEME.ink;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(r.x - 2, r.y - 2, r.w + 4, r.h + 4);
-    }
-  });
-  ctx.font = bodyFont(8);
-  ctx.fillStyle = THEME.inkSoft;
-  for (let row = 0; row < ATLAS.rows; row += 12) {
-    ctx.fillText(plateName(row * ATLAS.cols).split(' · ')[0], 36, gy + row * (ATLAS.cell + ATLAS.gap) + 6);
-  }
-
-  // The right column: the key and the archive's counts.
-  const kx = gx + ATLAS.cols * (ATLAS.cell + ATLAS.gap) + 28;
-  ctx.font = titleFont(13);
-  ctx.fillStyle = THEME.goldDeep;
-  ctx.fillText('THE KEY', kx, gy + 8);
-  ctx.fillStyle = THEME.gold;
-  ctx.fillRect(kx, gy + 20, 10, 10);
-  ctx.font = bodyFont(9);
-  ctx.fillStyle = THEME.ink;
-  ctx.fillText('this plate', kx + 18, gy + 26);
-  ctx.fillStyle = 'rgba(42,28,18,0.45)';
-  ctx.fillRect(kx, gy + 38, 10, 10);
-  ctx.fillStyle = THEME.ink;
-  ctx.fillText('in the archive', kx + 18, gy + 44);
-  const facts = [
-    [`${PLATES.toLocaleString('en-US')}`, 'plates'],
-    [`${DIFFERENCES.toLocaleString('en-US')}`, 'proven differences'],
-    [`${DIFFS_PER_PLATE}`, 'slips on every plate'],
-    [`${ALL_KINDS.length}`, 'named kinds'],
-  ];
-  facts.forEach(([big, small], i) => {
-    ctx.font = titleFont(16);
-    ctx.fillStyle = THEME.goldDeep;
-    ctx.fillText(big, kx, gy + 84 + i * 34);
-    ctx.font = bodyFont(8);
-    ctx.fillStyle = THEME.inkSoft;
-    ctx.fillText(small, kx, gy + 97 + i * 34);
-  });
+  ctx.fillText(`${PLATES.toLocaleString('en-US')} plates · ${FIRINGS} firings · ${SETS.length} named sets · every plate one brick`, 36, 50);
+  drawWall(ctx, currentIndex);
+  drawKey(ctx, bestStreak);
   ctx.font = bodyFont(9);
   ctx.fillStyle = THEME.inkSoft;
   ctx.textAlign = 'right';

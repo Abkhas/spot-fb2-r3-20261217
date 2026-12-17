@@ -12,7 +12,7 @@ export function buildAllPlates(onProgress) {
   const usage = new Map(ALL_KINDS.map((kind) => [kind.id, 0]));
   const plates = [];
   for (const record of PLATE_RECORDS) {
-    const plate = buildPlate(record.seed, seen);
+    const plate = buildPlate(record.seed, seen, record.index);
     for (const spot of plate.spots) {
       seen.add(spot.kind.id);
       usage.set(spot.kind.id, usage.get(spot.kind.id) + 1);

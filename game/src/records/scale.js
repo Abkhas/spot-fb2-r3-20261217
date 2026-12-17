@@ -9,7 +9,7 @@ export const PLATES_PER_FIRING = 24;
 export const FIRINGS = 108;
 /** Plates in all. */
 export const PLATES = PLATES_PER_FIRING * FIRINGS;
-/** Proven differences on each plate. */
+/** Proven differences on each plate, on average: the tiers average to this. */
 export const DIFFS_PER_PLATE = 14;
 /** Proven differences in all. */
 export const DIFFERENCES = PLATES * DIFFS_PER_PLATE;

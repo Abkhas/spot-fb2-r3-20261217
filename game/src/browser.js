@@ -1,37 +1,14 @@
 // The browser entry: the Keeper's workshop in the page. It builds the 1024 by
 // 640 canvas, starts the app, ticks it with requestAnimationFrame, and sends the
-// keys and the pointer to it.
+// keys and the pointer to it. The canvas is browser-canvas.js, the loop
+// browser-loop.js and the input browser-input.js.
 import { createApp } from './app.js';
+import { W, H, stageContext } from './browser-canvas.js';
+import { startLoop } from './browser-loop.js';
+import { wireInput } from './browser-input.js';
 
-const W = 1024;
-const H = 640;
-
-const canvas = document.getElementById('stage');
-canvas.width = W;
-canvas.height = H;
-const ctx = canvas.getContext('2d');
+const { canvas, ctx } = stageContext();
 const app = createApp(ctx, W, H);
 app.draw();
-
-let last = performance.now();
-function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000);
-  last = now;
-  app.tick(dt);
-  if (app.screen === 'hunt') app.draw();
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
-
-window.addEventListener('keydown', (event) => {
-  app.key(event.code);
-});
-
-function panelPoint(event) {
-  const box = canvas.getBoundingClientRect();
-  return { x: ((event.clientX - box.left) / box.width) * W, y: ((event.clientY - box.top) / box.height) * H };
-}
-canvas.addEventListener('pointerdown', (event) => {
-  const point = panelPoint(event);
-  app.click(point.x, point.y);
-});
+startLoop(app);
+wireInput(canvas, app, W, H);

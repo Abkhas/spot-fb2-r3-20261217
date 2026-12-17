@@ -1,38 +1,23 @@
 // The two framed panels of a plate: ORIGINAL on the left, ALTERED on the right,
-// each in a double gold frame with corner ornaments, a gutter between them, and
-// the markers of found slips drawn over the altered panel. The panels draw at
-// any scale, so a screen can shrink the plate to make room for its HUD.
-import { THEME, titleFont } from './theme.js';
-import { doubleFrame, cornerOrnament } from './shapes.js';
-import { drawFoundMarker, drawTakenMarker, drawLampRing } from './marker.js';
+// each in a double gold frame with corner ornaments, a gutter between them, the
+// heat shimmer over the altered side, and the run's markers on top. The panels
+// draw at any scale, so a screen can shrink the plate to make room for its HUD.
+import { drawPanelFrame } from './panel-frame.js';
+import { drawPanelLabels } from './panel-labels.js';
+import { drawRunMarkers } from './panel-markers.js';
+import { drawShimmer } from '../scene/shimmer.js';
 
-/** Draw a plate's labels above the panels. */
-export function drawPanelLabels(ctx, margin, y, panelW, gutter) {
-  ctx.textBaseline = 'alphabetic';
-  ctx.font = titleFont(11);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = THEME.goldDeep;
-  ctx.fillText('ORIGINAL', margin, y);
-  ctx.textAlign = 'right';
-  ctx.fillText('ALTERED', margin + panelW * 2 + gutter, y);
-}
-
-/** Draw one panel's double frame and ornaments. */
-export function drawPanelFrame(ctx, x, y, w, h) {
-  doubleFrame(ctx, x, y, w, h, THEME.gold, THEME.goldDeep, 4);
-  cornerOrnament(ctx, x, y, -1, -1, THEME.goldBright);
-  cornerOrnament(ctx, x + w, y, 1, -1, THEME.goldBright);
-  cornerOrnament(ctx, x, y + h, -1, 1, THEME.goldBright);
-  cornerOrnament(ctx, x + w, y + h, 1, 1, THEME.goldBright);
-}
+export { drawPanelLabels, drawPanelFrame };
 
 /**
  * Draw both panels of a plate, with its markers, at scale (1 = full size).
+ * options.elapsed turns the heat shimmer on over the altered panel.
+ * options.clipH shows a shorter frame than the plate's own height.
  * Returns where the altered panel sits, in screen units.
  */
-export function drawPlatePanels(ctx, plate, x, y, run, lampReveal = -1, scale = 1) {
+export function drawPlatePanels(ctx, plate, x, y, run, scale = 1, options = {}) {
   const pw = (plate.left.width ?? 458) * scale;
-  const ph = (plate.left.height ?? 457) * scale;
+  const ph = (options.clipH ?? plate.left.height ?? 457) * scale;
   const gutter = 22 * scale;
   // The original.
   drawPanelFrame(ctx, x, y, pw, ph);
@@ -41,26 +26,20 @@ export function drawPlatePanels(ctx, plate, x, y, run, lampReveal = -1, scale = 
   const ax = x + pw + gutter;
   drawPanelFrame(ctx, ax, y, pw, ph);
   ctx.drawImage(bitmapCanvas(plate.right), ax + 5, y + 5, pw - 10, ph - 10);
-  if (run) {
-    let n = 0;
-    const order = [...run.found].sort((a, b) => a - b);
-    for (const index of order) {
-      const spot = plate.spots[index];
-      n += 1;
-      drawFoundMarker(ctx, offset(spot.rect, ax + 5, y + 5, scale), n, THEME.found, scale);
-    }
-    for (const index of run.rivalRemoved) {
-      drawTakenMarker(ctx, offset(plate.spots[index].rect, ax + 5, y + 5, scale), THEME.lost, scale);
-    }
-    if (lampReveal >= 0) {
-      drawLampRing(ctx, offset(plate.spots[lampReveal].rect, ax + 5, y + 5, scale), '#b9d6ff', scale);
-    }
+  if (options.elapsed !== undefined) {
+    // The shimmer is the twist: it sweeps the altered shelf and hides the
+    // slips under it. Drawn after the plate, before the markers.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(ax + 5, y + 5, pw - 10, ph - 10);
+    ctx.clip();
+    ctx.translate(ax + 5, y + 5);
+    ctx.scale(scale, scale);
+    drawShimmer(ctx, plate.left.width ?? 458, plate.left.height ?? 457, options.elapsed);
+    ctx.restore();
   }
+  if (run) drawRunMarkers(ctx, plate, run, ax, y, scale);
   return { ax, ay: y, aw: pw, ah: ph };
-}
-
-function offset(rect, dx, dy, scale) {
-  return { x: rect.x * scale + dx, y: rect.y * scale + dy, w: rect.w * scale, h: rect.h * scale };
 }
 
 // Plate panels are plain pixel records under Node; in the browser they are
