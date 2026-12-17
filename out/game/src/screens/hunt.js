@@ -68,7 +68,7 @@ export function drawHunt(ctx, run, plateName) {
   // The footer: three bands, each inside the 640-pixel frame.
   const fy = py + 403 + 9;
   drawCounter(ctx, FRAME.margin, fy, run.found.size, run.rivalRemoved.size, run.plate.spots.length);
-  drawStreak(ctx, 250, fy, run.streak, streakMultiplier(run.streak));
+  drawStreak(ctx, 300, fy + 2, run.streak, streakMultiplier(run.streak));
   drawTools(ctx, FRAME.margin, fy + 22, 470, run.lampCharges, run.loupe, blindTapEv(run));
   drawBankCarry(ctx, FRAME.margin, fy + 38, 470, bankNow(run), carryPot(run), missLoss(run), streakMultiplier(run.streak));
   drawLog(ctx, 528, fy, 452, run.log, 6);

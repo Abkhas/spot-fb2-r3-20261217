@@ -32,5 +32,5 @@ export function drawTools(ctx, x, y, w, lampCharges, loupeOn, ev) {
   ctx.fillText(`BLIND TAP  EV ${ev >= 0 ? '+' : ''}${ev.toFixed(1)}`, bx, y - 3);
   ctx.font = bodyFont(8);
   ctx.fillStyle = THEME.inkSoft;
-  ctx.fillText('a guess pays less than it costs', bx, y + 8);
+  ctx.fillText(ev < 0 ? 'a guess pays less than it costs' : 'the last slip: a hit for sure', bx, y + 8);
 }

@@ -19,17 +19,24 @@ function slipAt(run, x, y) {
 export function tap(run, x, y, known = null) {
   if (run.over) return { hit: false };
   const index = slipAt(run, x, y);
+  const blind = known === null;
   if (index >= 0) {
     run.found.add(index);
-    run.streak += 1;
-    run.bestStreak = Math.max(run.bestStreak, run.streak);
-    run.bank += Math.round(BANK_STEP * streakMultiplier(run.streak - 1));
-    logFound(run, run.plate.spots[index], index);
+    if (blind) {
+      // A blind hit finds the slip and banks half a step, with no streak: the
+      // guess is a flat bet, so its expected value stays below zero.
+      run.bank += Math.round(BANK_STEP / 2);
+      logFound(run, run.plate.spots[index], index);
+    } else {
+      run.streak += 1;
+      run.bestStreak = Math.max(run.bestStreak, run.streak);
+      run.bank += Math.round(BANK_STEP * streakMultiplier(run.streak - 1));
+      logFound(run, run.plate.spots[index], index);
+    }
     soundFound();
     if (remaining(run) === 0) run.over = true;
-    return { hit: true, index };
+    return { hit: true, index, blind };
   }
-  const blind = known === null;
   const loss = blind ? blindMissLoss(run) : WRONG_TAP_COST;
   run.seconds -= loss;
   run.streak = 0;

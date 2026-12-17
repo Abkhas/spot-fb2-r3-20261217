@@ -27,10 +27,15 @@ export function missLoss(run) {
 /** The blind tap's expected value: the pot a hit pays times its chance, minus the miss cost times its chance. */
 export function blindTapEv(run) {
   const left = Math.max(1, run.plate.spots.length - run.found.size - run.rivalRemoved.size);
+  const hitPays = Math.round(BANK_STEP / 2);
   const hitChance = 1 / left;
-  const gain = BANK_STEP * streakMultiplier(run.streak);
+  const missChance = (left - 1) / left;
   const loss = missLoss(run);
-  return hitChance * gain - (1 - hitChance) * loss;
+  // A tap finds the slip or does not; a blind hit banks half a step and a
+  // blind miss costs the blind loss. A miss is possible only while more than
+  // one slip is left, so with one left the EV is exactly what the hit pays.
+  if (left === 1) return hitPays;
+  return hitChance * hitPays - missChance * loss;
 }
 
 /** Whether a blind tap is worth it: its expected value is positive. */
